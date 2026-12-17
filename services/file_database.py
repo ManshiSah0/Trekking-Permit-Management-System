@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from utils.errors import DataFileError
+from utils.errors import DataFileError, RecordNotFoundError
 
 DATA_FOLDER = Path(__file__).resolve().parent.parent / "data"
 
@@ -85,5 +85,3 @@ class FileDatabase:
         """Return the next ID, such as U001 or U002."""
         numbers = [int(key[len(prefix):]) for key in records]
         return f"{prefix}{max(numbers, default=0) + 1:03d}"
-   
-    from utils.errors import DataFileError, RecordNotFoundError

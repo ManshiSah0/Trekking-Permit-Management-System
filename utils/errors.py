@@ -17,3 +17,10 @@ class RecordNotFoundError(TrekError):
     """Raised when an ID does not exist."""
 
     
+
+class RegistrationError(TrekError):
+    """Raised when an account cannot be created."""
+
+
+class AuthenticationError(TrekError):
+    """Raised when login fails."""

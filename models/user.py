@@ -1,6 +1,9 @@
 """The abstract base class shared by all user roles."""
 
 from abc import ABC, abstractmethod
+import hmac
+
+from utils.security import hash_password
 
 
 class User(ABC):
@@ -38,6 +41,11 @@ class User(ABC):
         if not value.strip():
             raise ValueError("Name cannot be empty.")
         self._name = value.strip()
+
+    def verify_password(self, password):
+        """Return True if the password is correct."""
+        attempt = hash_password(password, self.__salt)
+        return hmac.compare_digest(attempt, self.__password_hash)
 
     def deactivate(self):
         """Disable the account without deleting its history."""

@@ -1,5 +1,39 @@
 """Reusable functions for reading and checking user input."""
+import getpass
 
+
+
+def get_text(prompt):
+    """Ask until the user enters some text."""
+    while True:
+        text = input(prompt).strip()
+        if text:
+            return text
+        print("This cannot be empty.")
+
+
+def get_email():
+    """Ask until the email has a basic valid shape."""
+    while True:
+        email = get_text("Email: ").lower()
+        name, _, domain = email.partition("@")
+        if name and "." in domain.strip(".") and " " not in email:
+            return email
+        print("Enter an email like name@example.com.")
+
+
+def get_new_password():
+    """Ask for a password twice and check its strength."""
+    while True:
+        password = getpass.getpass("New password: ")
+        if (len(password) < 8
+                or not any(c.isalpha() for c in password)
+                or not any(c.isdigit() for c in password)):
+            print("Use 8+ characters with a letter and a number.")
+        elif password != getpass.getpass("Confirm password: "):
+            print("Passwords do not match.")
+        else:
+            return password
 
 def get_positive_int(prompt):
     """Ask until the user enters a whole number above zero."""
