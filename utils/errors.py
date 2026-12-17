@@ -11,3 +11,9 @@ class DataFileError(TrekError):
 
 class InvalidStatusError(TrekError):
     """Raised when a status change is not allowed."""
+
+    
+class RecordNotFoundError(TrekError):
+    """Raised when an ID does not exist."""
+
+    
