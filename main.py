@@ -3,6 +3,7 @@
 import getpass
 
 from menus.admin_menu import run_admin_menu
+from menus.agency_menu import run_agency_menu
 from services.authentication import Authentication
 from services.file_database import FileDatabase
 from utils.errors import DataFileError, TrekError
@@ -70,6 +71,8 @@ def main():
                                   getpass.getpass("Password: "))
                 if user.role == "admin":
                     run_admin_menu(user, auth)
+                elif user.role == "agency":
+                    run_agency_menu(user)
                 else:
                     run_dashboard(user)
         except TrekError as error:
