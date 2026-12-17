@@ -2,6 +2,7 @@
 
 import getpass
 
+from menus.admin_menu import run_admin_menu
 from services.authentication import Authentication
 from services.file_database import FileDatabase
 from utils.errors import DataFileError, TrekError
@@ -67,7 +68,10 @@ def main():
             else:
                 user = auth.login(get_text("Email: "),
                                   getpass.getpass("Password: "))
-                run_dashboard(user)
+                if user.role == "admin":
+                    run_admin_menu(user, auth)
+                else:
+                    run_dashboard(user)
         except TrekError as error:
             print(error)
 

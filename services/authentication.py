@@ -8,7 +8,7 @@ from models.permit_officer import PermitOfficer
 from models.trekker import Trekker
 from services.file_database import FileDatabase
 from utils.errors import AuthenticationError, RegistrationError
-from utils.security import hash_password
+from utils.security import hash_password, require_role
 
 ROLES = {cls.role: cls for cls in (Admin, Agency, Trekker, PermitOfficer)}
 
@@ -33,10 +33,21 @@ class Authentication:
         """Public registration for trekkers and agencies only."""
         if role not in ("trekker", "agency"):
             raise RegistrationError("That role cannot self-register.")
+        self._add_account(role, name, email, password, phone, address)
+
+    def create_account(self, actor, role, name, email, password,
+                       phone="", address=""):
+        """Let an admin create accounts, including officers."""
+        require_role(actor, "admin")
+        if role not in ("trekker", "agency", "officer"):
+            raise RegistrationError("That role cannot be created.")
+        self._add_account(role, name, email, password, phone, address)
+
+    def _add_account(self, role, name, email, password, phone, address):
         user_id = self._create_user(role, name, email, password)
         if role == "agency":
             self._agencies.add({"user_id": user_id, "phone": phone,
-                                "address": address}, "A")
+                                "address": address}, "A") 
 
     def _create_user(self, role, name, email, password):
         records = self._users.load()

@@ -24,3 +24,8 @@ class RegistrationError(TrekError):
 
 class AuthenticationError(TrekError):
     """Raised when login fails."""
+
+
+class AuthorizationError(TrekError):
+    """Raised when a user is not allowed to do something."""
+    
