@@ -1,8 +1,7 @@
 """Password hashing."""
 
 import hashlib
-import AuthorizationError
-
+from utils.errors import AuthorizationError
 ITERATIONS = 600_000
 
 
