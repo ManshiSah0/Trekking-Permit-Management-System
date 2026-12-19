@@ -32,3 +32,7 @@ class AuthorizationError(TrekError):
 
 class BookingError(TrekError):
     """Raised when a booking request breaks a rule."""
+
+
+class PermitError(TrekError):
+    """Raised when a permit request breaks a rule."""

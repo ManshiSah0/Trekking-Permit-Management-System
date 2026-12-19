@@ -9,6 +9,7 @@ from utils.validators import (get_future_date, get_menu_choice,
                               get_optional_positive_int,
                               get_positive_int, get_text)
 
+from services.permit_service import PermitService
 
 def show_list(treks):
     if not treks:
@@ -54,9 +55,28 @@ def search(service, trekker):
     show_list(results)
     show_details(service, trekker, results)
 
+def show_permits(permits):
+    if not permits:
+        print("You have no permit applications yet.")
+    for p in permits:
+        line = (f"{p.permit_id} | booking {p.booking_id} | "
+                f"{p.permit_type} | {p.status}")
+        if p.status == "Rejected":
+            line += f" | Reason: {p.rejection_reason}"
+        print(line)
+
+def show_bookings(rows):
+    if not rows:
+        print("You have no bookings yet.")
+    for booking, trek_name in rows:
+        print(f"{booking.booking_id} | {trek_name} | "
+              f"{booking.start_date} | {booking.group_size} people | "
+              f"NPR {booking.total_price()} | {booking.status}")
 
 def run_trekker_menu(trekker):
     service = TrekService()
+    bookings = BookingService()
+    permits = PermitService()
     while True:
         print(f"\n=== TREKKER DASHBOARD: {trekker.name} ===")
         choice = get_menu_choice(trekker.get_menu_options())
@@ -70,7 +90,41 @@ def run_trekker_menu(trekker):
                 show_details(service, trekker, treks)
             elif choice == 2:
                 search(service, trekker)
-            else:
-                print("This feature is not built yet.")
+            elif choice == 3:
+                show_list(service.list_active(trekker))
+                trek_id = get_text("Trek ID to book: ").upper()
+                start = get_future_date("Start date (YYYY-MM-DD): ")
+                people = get_positive_int("Number of people: ")
+                print("Booking requested:",
+                      bookings.book(trekker, trek_id, start, people))
+            elif choice == 4:
+                show_bookings(bookings.list_own(trekker))
+            elif choice == 5:
+                booking_id = get_text("Booking ID: ").upper()
+                start = get_future_date("New start date (YYYY-MM-DD): ")
+                people = get_positive_int("New number of people: ")
+                bookings.change(trekker, booking_id, start, people)
+                print("Booking updated.")
+            elif choice == 6:
+                booking_id = get_text("Booking ID: ").upper()
+                if input("Are you sure? (y/n): ").strip().lower() == "y":
+                    bookings.cancel(trekker, booking_id)
+                    print("Booking cancelled.")
+            elif choice == 7:
+                approved = [row for row in bookings.list_own(trekker)
+                            if row[0].status == "Approved"]
+                if not approved:
+                    print("You have no Approved bookings.")
+                else:
+                    show_bookings(approved)
+                    booking_id = get_text("Booking ID to apply for: ").upper()
+                    print("Application submitted:",
+                          permits.apply(trekker, booking_id))
+            elif choice == 8:
+                permit_id = get_text("Permit ID to withdraw: ").upper()
+                permits.withdraw(trekker, permit_id)
+                print("Application withdrawn.")
+            elif choice == 9:
+                show_permits(permits.list_own(trekker))
         except TrekError as error:
             print(error)
