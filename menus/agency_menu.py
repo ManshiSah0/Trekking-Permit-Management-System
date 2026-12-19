@@ -4,6 +4,7 @@ from models.trek_package import DIFFICULTIES, PERMIT_TYPES
 from services.trek_service import TrekService
 from utils.errors import TrekError
 from utils.validators import get_menu_choice, get_positive_int, get_text
+from services.booking_service import BookingService
 
 FIELDS = ("name", "route", "days", "price", "max_group",
           "difficulty", "permit_type")
@@ -30,9 +31,18 @@ def show_treks(treks):
               f"NPR {t.price} | max {t.max_group} | {t.difficulty} | "
               f"{t.permit_type} | {status}")
 
+def show_requests(rows):
+    if not rows:
+        print("No bookings found.")
+    for booking, trek_name, trekker_name in rows:
+        print(f"{booking.booking_id} | {trek_name} | {trekker_name} | "
+              f"{booking.start_date} | {booking.group_size} people | "
+              f"NPR {booking.total_price()} | {booking.status}")
+
 
 def run_agency_menu(agency):
     service = TrekService()
+    bookings = BookingService()
     while True:
         print(f"\n=== AGENCY DASHBOARD: {agency.name} ===")
         choice = get_menu_choice(agency.get_menu_options())
@@ -53,10 +63,23 @@ def run_agency_menu(agency):
                 trek_id = get_text("Trek ID: ").upper()
                 if input("Are you sure? (y/n): ").lower() == "y":
                     print(service.delete(agency, trek_id))
-            elif choice == 8:
-                print(f"{agency.agency_id} | {agency.name} | "
-                      f"{agency.email} | {agency.phone} | {agency.address}")
+            elif choice == 5:
+                show_requests(bookings.list_for_agency(agency, "Pending"))
+            elif choice == 6:
+                pending = bookings.list_for_agency(agency, "Pending")
+                show_requests(pending)
+                if pending:
+                    booking_id = get_text("Booking ID: ").upper()
+                    action = get_menu_choice(("Approve", "Reject", "Back"))
+                    if action != 3:
+                        bookings.decide(agency, booking_id, action == 1)
+                        print("Booking approved." if action == 1
+                              else "Booking rejected.")
+            elif choice == 7:
+                show_requests(bookings.list_for_agency(agency))
             else:
-                print("Booking features come in Stage 9.")
+                print(f"{agency.agency_id} | {agency.name} | "
+                      f"{agency.email} | {agency.phone} | "
+                      f"{agency.address}")
         except (TrekError, ValueError) as error:
             print(error)

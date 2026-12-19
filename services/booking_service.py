@@ -86,3 +86,36 @@ class BookingService:
                 permit.cancel()
                 self._permits.update(permit_id,
                                      {"status": permit.status})
+    def list_for_agency(self, actor, status=None):
+        """Return (booking, trek name, trekker name) for own treks."""
+        require_role(actor, "agency")
+        own_treks = {trek_id: record["name"]
+                     for trek_id, record in self._treks.load().items()
+                     if record["agency_id"] == actor.agency_id}
+        users = FileDatabase("users.json").load()
+        rows = []
+        for booking_id, record in self._bookings.load().items():
+            if record["trek_id"] not in own_treks:
+                continue
+            booking = Booking(booking_id, **record)
+            if status and booking.status != status:
+                continue
+            trekker = users.get(record["trekker_id"], {})
+            rows.append((booking, own_treks[record["trek_id"]],
+                         trekker.get("name", "Unknown")))
+        return rows
+
+    def decide(self, actor, booking_id, approve):
+        """Approve or reject a Pending booking for the agency's trek."""
+        require_role(actor, "agency")
+        record = self._bookings.get(booking_id)
+        trek = self._treks.get(record["trek_id"])
+        if trek["agency_id"] != actor.agency_id:
+            raise AuthorizationError(
+                "That booking is not for your packages.")
+        booking = Booking(booking_id, **record)
+        if approve:
+            booking.approve()
+        else:
+            booking.reject()
+        self._bookings.update(booking_id, {"status": booking.status})
