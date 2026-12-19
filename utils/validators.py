@@ -59,3 +59,19 @@ def get_menu_choice(options):
         if choice <= len(options):
             return choice
         print(f"Choose a number from 1 to {len(options)}.")
+        
+
+def get_optional_positive_int(prompt):
+    """Return a whole number above zero, or None if left blank."""
+    while True:
+        text = input(prompt).strip()
+        if not text:
+            return None
+        try:
+            number = int(text)
+        except ValueError:
+            print("Please enter a whole number, or leave blank.")
+        else:
+            if number > 0:
+                return number
+            print("The number must be greater than 0.")
