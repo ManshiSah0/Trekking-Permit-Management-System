@@ -28,4 +28,7 @@ class AuthenticationError(TrekError):
 
 class AuthorizationError(TrekError):
     """Raised when a user is not allowed to do something."""
-    
+
+
+class BookingError(TrekError):
+    """Raised when a booking request breaks a rule."""
